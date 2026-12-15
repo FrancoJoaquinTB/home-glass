@@ -11,7 +11,7 @@ A calm, minimal **new tab page** for Chromium browsers (Chrome, Edge, Brave…):
 - Export and import your shortcuts and settings as a JSON file.
 - Available in English, Spanish, Portuguese, French, German and Italian (follows the browser, or pick one in Settings).
 
-Everything is stored locally in the browser: no servers, accounts or analytics. See [PRIVACY.md](PRIVACY.md).
+Everything is stored locally in the browser: no servers, accounts or analytics. See the [privacy policy](https://francojoaquintb.github.io/home-glass/privacy/) ([source](docs/privacy.md)).
 
 ## Try it locally
 
@@ -36,6 +36,7 @@ After changing the code, press ↻ on the extension card.
 | `theme.js` | Applies the saved theme before the first paint. |
 | `icons/` | Extension icons (16, 32, 48 and 128 px). |
 | `store/` | Store screenshots and promo images (not packaged). |
+| `docs/` | Website and privacy policy, published with GitHub Pages (not packaged). |
 
 ### Adding a language
 

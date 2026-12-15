@@ -1,3 +1,8 @@
+---
+title: Privacy Policy
+permalink: /privacy/
+---
+
 # Home Glass — Privacy Policy
 
 Last updated: December 15, 2026
@@ -33,7 +38,7 @@ If this policy changes, this document and its date will be updated.
 
 ## Contact
 
-<!-- TODO: contact email or the repository's Issues URL -->
+Franco Torres — please open an issue at [github.com/FrancoJoaquinTB/home-glass/issues](https://github.com/FrancoJoaquinTB/home-glass/issues).
 
 ---
 
@@ -72,4 +77,4 @@ Si esta política cambia, se actualizará este documento y su fecha.
 
 ## Contacto
 
-<!-- TODO: correo de contacto o URL de Issues del repositorio -->
+Franco Torres — abre una incidencia en [github.com/FrancoJoaquinTB/home-glass/issues](https://github.com/FrancoJoaquinTB/home-glass/issues).

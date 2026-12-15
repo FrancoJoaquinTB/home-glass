@@ -46,7 +46,7 @@ Permissions:
 • "Read and change all your data on all websites" is optional and only requested if you turn on "Website favicons" in Settings. It is used solely to find the icon of the websites you saved as shortcuts; pages are never changed and nothing is sent anywhere. Switching back to built-in icons removes this access.
 
 Support:
-Questions or ideas? Open an issue at [SUPPORT_URL].
+Questions or ideas? Open an issue at https://github.com/FrancoJoaquinTB/home-glass/issues.
 
 **Detailed Description — Español** [RECOMMENDED]
 Home Glass convierte cada pestaña nueva en una página tranquila y despejada, con tus accesos directos agrupados como tú quieras, un reloj de cristal y un buscador para llegar a cualquier enlace en un segundo.
@@ -74,7 +74,7 @@ Permisos:
 • «Leer y cambiar todos tus datos en todos los sitios web» es opcional y solo se pide si activas «Favicons de las webs» en Ajustes. Se usa únicamente para encontrar el icono de las webs que guardaste como accesos; nunca se modifican páginas ni se envía nada. Al volver a los iconos predefinidos se retira ese acceso.
 
 Soporte:
-¿Dudas o ideas? Abre una incidencia en [SUPPORT_URL].
+¿Dudas o ideas? Abre una incidencia en https://github.com/FrancoJoaquinTB/home-glass/issues.
 
 <!-- Para pt/fr/de/it la tienda muestra la descripción en inglés si no se añade una traducción en el panel. -->
 
@@ -127,7 +127,7 @@ Shortcuts and settings are kept only in the browser's local storage and are neve
 ## Privacy Policy
 
 **Privacy Policy URL** [REQUIRED]
-<!-- TODO: publicar PRIVACY.md (GitHub Pages del repositorio una vez sea público, o un gist público) y pegar aquí la URL. -->
+https://francojoaquintb.github.io/home-glass/privacy/
 
 ## Distribution
 
@@ -138,24 +138,24 @@ Shortcuts and settings are kept only in the browser's local storage and are neve
 ## Developer Info
 
 **Publisher Name** [REQUIRED]
-<!-- TODO -->
+Franco Torres
 
 **Contact Email** [REQUIRED]
-<!-- TODO: se muestra públicamente en la ficha; la cuenta de desarrollador debe verificarlo -->
+El de la cuenta de desarrollador; se configura en el panel y no se guarda en el repositorio. Para el público, el contacto es GitHub Issues.
 
 **Support URL** [RECOMMENDED]
-<!-- TODO: p. ej. https://github.com/FrancoJoaquinTB/home-glass/issues -->
+https://github.com/FrancoJoaquinTB/home-glass/issues
 
 **Homepage URL** [RECOMMENDED]
-<!-- TODO: p. ej. https://github.com/FrancoJoaquinTB/home-glass -->
+https://francojoaquintb.github.io/home-glass/
 
 ## Launch Checklist
 
-0. [ ] Sustituir `[SUPPORT_URL]` en las dos descripciones.
+0. [x] URL de soporte en las dos descripciones.
 
-1. [ ] Cuenta de desarrollador de Chrome Web Store (pago único de registro) con el correo de contacto verificado.
-2. [ ] Rellenar los TODO de este archivo y de `PRIVACY.md` (editor, contacto, URL de la política).
-3. [ ] Hacer público el repositorio y publicar `PRIVACY.md` (GitHub Pages) → URL de la política.
+1. [x] Cuenta de desarrollador de Chrome Web Store (Franco Torres). Verificar el correo de contacto en el panel si lo pide.
+2. [x] Editor, contacto y URL de la política rellenados.
+3. [x] Repositorio público y política publicada con GitHub Pages (`docs/`).
 4. [ ] `./scripts/package.sh` → subir `dist/home-glass-v1.0.0.zip` en «New item».
 5. [ ] Ficha: descripciones (en + es), categoría, capturas e imágenes promocionales de `store/`.
 6. [ ] Pestaña Privacy: propósito único, justificación de cada permiso (tabla de arriba), «no recopila datos», URL de la política.
