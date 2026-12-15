@@ -1,42 +1,53 @@
-# Inicio
+# Home Glass
 
-Extensión de navegador que sustituye la página de **nueva pestaña** por una página minimalista:
+A calm, minimal **new tab page** for Chromium browsers (Chrome, Edge, Brave…):
 
-- Accesos directos agrupados, con añadir, editar, eliminar y reordenar arrastrando (accesos y grupos).
-- Buscador para filtrar accesos, con navegación por flechas en 2D, `Enter` para abrir y `Ctrl/⌘ + F` para enfocarlo.
-- Reloj de dígitos de cristal y fecha.
-- Temas de color (oscuros y claros) que también cambian el favicon.
-- Fondos: color sólido, degradados, imagen por URL o imagen propia.
-- Iconos predefinidos o favicons de cada web (se elige el de más calidad).
-- Exportar e importar accesos y ajustes en un archivo JSON.
+- Grouped shortcuts you can add, edit, delete and reorder by dragging (shortcuts and groups).
+- Instant filter: move with the arrow keys, press `Enter` to open. On the page, typing anywhere or `Ctrl/⌘ + F` focuses it.
+- A glass clock and today's date.
+- Dark and light themes (the tab icon follows the theme).
+- Backgrounds: solid colors, gradients, an image URL or your own photo.
+- Built-in icons or each website's favicon (the best quality one available).
+- Export and import your shortcuts and settings as a JSON file.
+- Available in English, Spanish, Portuguese, French, German and Italian (follows the browser, or pick one in Settings).
 
-Todo se guarda en el propio navegador; no hay servidores, cuentas ni analítica.
+Everything is stored locally in the browser: no servers, accounts or analytics. See [PRIVACY.md](PRIVACY.md).
 
-## Probarla en local
+## Try it locally
 
-1. Abre `chrome://extensions` (o `brave://extensions`, `edge://extensions`).
-2. Activa el **Modo de desarrollador**.
-3. **Cargar descomprimida** → elige esta carpeta.
-4. Abre una pestaña nueva.
+1. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`).
+2. Turn on **Developer mode**.
+3. **Load unpacked** → select this folder.
+4. Open a new tab.
 
-Tras cambiar el código, pulsa ↻ en la tarjeta de la extensión.
+After changing the code, press ↻ on the extension card.
 
-> Los datos se guardan por extensión: si cargas la extensión desde otra carpeta, el navegador la trata como otra distinta y empieza vacía. Usa **Ajustes → Exportar** antes y **Importar** después.
+> Data is stored per extension: loading it from another folder gives a different extension that starts empty. Use **Settings → Export** before and **Import** after.
 
-## Estructura
+## Project layout
 
-| Archivo | Qué hace |
+| File | Purpose |
 |---|---|
-| `manifest.json` | Manifiesto MV3: sustituye la nueva pestaña. |
-| `index.html` | Marcado y estilos (temas en variables CSS `[data-theme]`). |
-| `app.js` | Lógica: accesos, buscador, arrastrar, diálogos, temas, fondos, favicons, reloj. |
-| `theme.js` | Aplica el tema guardado antes del primer pintado. |
-| `icons/` | Iconos de la extensión (16, 32, 48 y 128 px). |
+| `manifest.json` | MV3 manifest: overrides the new tab page. |
+| `_locales/` | Extension name and description per language (shown by the browser and the store). |
+| `index.html` | Markup and styles (themes are CSS variables under `[data-theme]`). |
+| `i18n.js` | Interface texts for every language. |
+| `app.js` | Shortcuts, filter, drag and drop, dialogs, themes, backgrounds, favicons, clock. |
+| `theme.js` | Applies the saved theme before the first paint. |
+| `icons/` | Extension icons (16, 32, 48 and 128 px). |
+| `store/` | Store screenshots and promo images (not packaged). |
 
-## Empaquetar
+### Adding a language
+
+1. Copy the `en` block in `i18n.js`, change its key (e.g. `nl`) and translate the values. `{name}`-style placeholders must stay; `{ one, other }` entries are plurals.
+2. Add `_locales/<code>/messages.json` with `appName` and `appDesc` (description ≤ 132 characters).
+
+The language appears in **Settings → Language** automatically.
+
+## Packaging
 
 ```sh
-./scripts/package.sh   # crea dist/inicio-vX.Y.Z.zip
+./scripts/package.sh   # creates dist/home-glass-vX.Y.Z.zip
 ```
 
-La ficha y lo necesario para publicar están en [`CHROMEWEBSTORE.md`](CHROMEWEBSTORE.md); la política de privacidad en [`PRIVACY.md`](PRIVACY.md).
+Store listing texts and the publishing checklist are in [CHROMEWEBSTORE.md](CHROMEWEBSTORE.md).

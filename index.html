@@ -5,7 +5,7 @@
 <script src="theme.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Inicio</title>
+<title>Home Glass</title>
 <link rel="icon" id="favicon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237cc4ae' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5 12 3l9 7.5'/%3E%3Cpath d='M5 9v11.5h14V9'/%3E%3Cpath d='M10 20.5V15h4v5.5'/%3E%3C/svg%3E">
 <style>
   /* ---------- Temas (los elige Ajustes; data-theme en <html>) ---------- */
@@ -431,6 +431,9 @@
   @media (forced-colors: active) {
     .tile-wrap.drop-before::before, .group.drop-before::before, .group.drop-after::after { background: Highlight; }
   }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .row2 > .field { min-width: 0; }
+  @media (max-width: 480px) { .row2 { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -441,13 +444,13 @@
 
   <header class="topbar" id="topbar">
     <div class="greet" id="greet">
-      <h1 class="hello" id="hello">Hola!</h1>
+      <h1 class="hello" id="hello"></h1>
     </div>
     <div class="center">
       <p class="date" id="date"></p>
       <search class="search glass" id="search-box">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Escribe para filtrar… Enter abre el primero" aria-label="Filtrar accesos directos" autocomplete="off" spellcheck="false">
+        <input id="q" type="search" data-i18n-placeholder="search.placeholder" data-i18n-aria="search.label" autocomplete="off" spellcheck="false">
         <kbd>esc</kbd>
       </search>
     </div>
@@ -499,13 +502,13 @@
   </main>
 
   <div class="edit-bar glass" role="status">
-    <span>Modo edición · arrastra accesos y grupos para reordenar</span>
-    <button class="btn primary" type="button" id="edit-done">Listo</button>
+    <span data-i18n="editBar"></span>
+    <button class="btn primary" type="button" id="edit-done" data-i18n="done"></button>
   </div>
 
-  <nav class="dock" aria-label="Opciones">
-    <button class="round glass" type="button" id="btn-edit" aria-pressed="false" aria-label="Editar accesos directos" title="Editar accesos directos"></button>
-    <button class="round glass" type="button" id="btn-settings" aria-label="Ajustes" title="Ajustes"></button>
+  <nav class="dock" data-i18n-aria="dock">
+    <button class="round glass" type="button" id="btn-edit" aria-pressed="false" data-i18n-aria="btnEdit" data-i18n-title="btnEdit"></button>
+    <button class="round glass" type="button" id="btn-settings" data-i18n-aria="btnSettings" data-i18n-title="btnSettings"></button>
   </nav>
 
   <div id="live" class="sr" aria-live="polite"></div>
@@ -513,17 +516,17 @@
   <!-- Diálogo: acceso directo -->
   <dialog id="dlg-link" closedby="any" aria-labelledby="dl-title">
     <form method="dialog" id="form-link">
-      <h1 id="dl-title">Nuevo acceso</h1>
-      <label class="field">Nombre<input name="name" required autofocus maxlength="60"></label>
-      <label class="field">Descripción<input name="sub" placeholder="Opcional" maxlength="80"></label>
-      <label class="field">URL<input name="url" required placeholder="https://…" inputmode="url" spellcheck="false" autocomplete="off"></label>
-      <label class="field">Grupo<select name="group"></select></label>
-      <fieldset><legend>Icono predefinido</legend><div class="icon-pick" id="icon-pick"></div></fieldset>
+      <h1 id="dl-title"></h1>
+      <label class="field"><span data-i18n="field.name"></span><input name="name" required autofocus maxlength="60"></label>
+      <label class="field"><span data-i18n="field.desc"></span><input name="sub" data-i18n-placeholder="field.optional" maxlength="80"></label>
+      <label class="field"><span data-i18n="field.url"></span><input name="url" required placeholder="https://…" inputmode="url" spellcheck="false" autocomplete="off"></label>
+      <label class="field"><span data-i18n="field.group"></span><select name="group"></select></label>
+      <fieldset><legend data-i18n="field.icon"></legend><div class="icon-pick" id="icon-pick"></div></fieldset>
       <div class="actions">
-        <button class="btn danger" type="button" id="dl-delete">Eliminar</button>
+        <button class="btn danger" type="button" id="dl-delete" data-i18n="delete"></button>
         <span class="spacer"></span>
-        <button class="btn" value="cancel" formnovalidate>Cancelar</button>
-        <button class="btn primary" value="save">Guardar</button>
+        <button class="btn" value="cancel" formnovalidate data-i18n="cancel"></button>
+        <button class="btn primary" value="save" data-i18n="save"></button>
       </div>
     </form>
   </dialog>
@@ -531,12 +534,12 @@
   <!-- Diálogo: grupo -->
   <dialog id="dlg-group" closedby="any" aria-labelledby="dg-title">
     <form method="dialog">
-      <h1 id="dg-title">Nuevo grupo</h1>
-      <label class="field">Nombre del grupo<input name="name" required autofocus maxlength="40"></label>
+      <h1 id="dg-title"></h1>
+      <label class="field"><span data-i18n="group.name"></span><input name="name" required autofocus maxlength="40"></label>
       <div class="actions">
         <span class="spacer"></span>
-        <button class="btn" value="cancel" formnovalidate>Cancelar</button>
-        <button class="btn primary" value="save">Guardar</button>
+        <button class="btn" value="cancel" formnovalidate data-i18n="cancel"></button>
+        <button class="btn primary" value="save" data-i18n="save"></button>
       </div>
     </form>
   </dialog>
@@ -544,12 +547,12 @@
   <!-- Diálogo: confirmación -->
   <dialog id="dlg-confirm" closedby="any" aria-labelledby="dc-title" aria-describedby="dc-msg">
     <form method="dialog">
-      <h1 id="dc-title">¿Seguro?</h1>
+      <h1 id="dc-title" data-i18n="confirm.title"></h1>
       <p id="dc-msg"></p>
       <div class="actions">
         <span class="spacer"></span>
-        <button class="btn" value="cancel" autofocus>Cancelar</button>
-        <button class="btn danger solid" value="ok" id="dc-ok">Eliminar</button>
+        <button class="btn" value="cancel" autofocus data-i18n="cancel"></button>
+        <button class="btn danger solid" value="ok" id="dc-ok"></button>
       </div>
     </form>
   </dialog>
@@ -558,56 +561,60 @@
   <dialog id="dlg-settings" closedby="any" aria-labelledby="ds-title">
     <form method="dialog" id="form-settings">
       <div class="dlg-head">
-        <h1 id="ds-title">Ajustes</h1>
-        <button class="icon-btn" type="button" id="btn-export" title="Exportar accesos" aria-label="Exportar accesos"></button>
-        <button class="icon-btn" type="button" id="btn-import" title="Importar accesos" aria-label="Importar accesos"></button>
+        <h1 id="ds-title" data-i18n="settings.title"></h1>
+        <button class="icon-btn" type="button" id="btn-export" data-i18n-title="export" data-i18n-aria="export"></button>
+        <button class="icon-btn" type="button" id="btn-import" data-i18n-title="import" data-i18n-aria="import"></button>
         <input type="file" id="import-file" accept="application/json,.json" hidden>
       </div>
-      <label class="field">Tu nombre<input name="name" maxlength="30" autofocus></label>
+      <div class="row2">
+        <label class="field"><span data-i18n="settings.name"></span><input name="name" maxlength="30" autofocus></label>
+        <label class="field"><span data-i18n="settings.lang"></span><select name="lang" id="lang-select"></select></label>
+      </div>
       <fieldset>
-        <legend>Tema</legend>
+        <legend data-i18n="settings.theme"></legend>
         <div class="swatches" id="themes"></div>
       </fieldset>
       <fieldset>
-        <legend>Iconos</legend>
+        <legend data-i18n="settings.icons"></legend>
         <div class="seg">
-          <label><input class="sr" type="radio" name="icons" value="preset">Predefinidos</label>
-          <label><input class="sr" type="radio" name="icons" value="favicon">Favicons de las webs</label>
+          <label><input class="sr" type="radio" name="icons" value="preset"><span data-i18n="icons.preset"></span></label>
+          <label><input class="sr" type="radio" name="icons" value="favicon"><span data-i18n="icons.favicon"></span></label>
         </div>
-        <span class="hint seg-hint">Los favicons se piden a cada web y se usa el de más calidad. Si una web no tiene o no responde, se queda su icono predefinido.</span>
+        <span class="hint seg-hint" data-i18n="icons.hint"></span>
       </fieldset>
       <fieldset>
-        <legend>Fondo</legend>
+        <legend data-i18n="settings.bg"></legend>
         <div class="seg">
-          <label><input class="sr" type="radio" name="bg" value="color">Color</label>
-          <label><input class="sr" type="radio" name="bg" value="preset">Fondos</label>
-          <label><input class="sr" type="radio" name="bg" value="url">Imagen por URL</label>
-          <label><input class="sr" type="radio" name="bg" value="file">Imagen propia</label>
+          <label><input class="sr" type="radio" name="bg" value="color"><span data-i18n="bg.color"></span></label>
+          <label><input class="sr" type="radio" name="bg" value="preset"><span data-i18n="bg.preset"></span></label>
+          <label><input class="sr" type="radio" name="bg" value="url"><span data-i18n="bg.url"></span></label>
+          <label><input class="sr" type="radio" name="bg" value="file"><span data-i18n="bg.file"></span></label>
         </div>
       </fieldset>
-      <div class="bg-opts" id="bg-color-opts"><div class="swatches" id="bg-colors" role="radiogroup" aria-label="Color de fondo"></div></div>
+      <div class="bg-opts" id="bg-color-opts"><div class="swatches" id="bg-colors" role="radiogroup" data-i18n-aria="bg.colorLabel"></div></div>
       <div class="bg-opts" id="bg-preset-opts">
-        <div class="thumbs" id="bg-presets" role="radiogroup" aria-label="Fondo"></div>
+        <div class="thumbs" id="bg-presets" role="radiogroup" data-i18n-aria="bg.presetLabel"></div>
       </div>
-      <label class="field" id="bg-url-opts">URL de la imagen<input name="bgurl" placeholder="https://…/foto.jpg" spellcheck="false"></label>
+      <label class="field" id="bg-url-opts"><span data-i18n="bg.urlLabel"></span><input name="bgurl" data-i18n-placeholder="bg.urlPh" spellcheck="false"></label>
       <div class="stack" id="bg-file-opts">
-        <span>Imagen desde tu equipo</span>
+        <span data-i18n="bg.fileLabel"></span>
         <label class="file-pick">
           <input class="sr" type="file" name="bgfile" accept="image/*">
-          <span class="btn">Elegir imagen…</span>
-          <span class="file-name" id="bgfile-name">Ningún archivo elegido</span>
+          <span class="btn" data-i18n="bg.choose"></span>
+          <span class="file-name" id="bgfile-name"></span>
         </label>
       </div>
-      <span class="hint">Todo se guarda en este navegador. Exporta tus accesos de vez en cuando (arriba a la derecha) como copia de seguridad.</span>
+      <span class="hint" data-i18n="settings.storage"></span>
       <div class="actions">
-        <button class="btn danger" type="button" id="btn-reset">Restaurar accesos</button>
+        <button class="btn danger" type="button" id="btn-reset" data-i18n="reset"></button>
         <span class="spacer"></span>
-        <button class="btn" value="cancel" formnovalidate>Cancelar</button>
-        <button class="btn primary" value="save">Guardar</button>
+        <button class="btn" value="cancel" formnovalidate data-i18n="cancel"></button>
+        <button class="btn primary" value="save" data-i18n="save"></button>
       </div>
     </form>
   </dialog>
 
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

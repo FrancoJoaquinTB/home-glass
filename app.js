@@ -2,6 +2,34 @@
   'use strict';
 
   /* =========================================================
+     Idioma: textos en i18n.js; el elegido en Ajustes o, en «auto», el del navegador
+     ========================================================= */
+  const I18N = window.I18N;
+  const STORE = 'inicio.v1';
+  let lang = 'en', dict = I18N.en, plural = new Intl.PluralRules('en'), fmtDate;
+  function setLang(pref) {
+    const wanted = pref && pref !== 'auto' ? [pref] : (navigator.languages?.length ? navigator.languages : [navigator.language || 'en']);
+    lang = wanted.map(l => String(l).toLowerCase().split('-')[0]).find(l => I18N[l]) || 'en';
+    dict = I18N[lang];
+    plural = new Intl.PluralRules(lang);
+    fmtDate = new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long' });
+    document.documentElement.lang = lang;
+  }
+  function t(key, vars = {}) {
+    let s = dict[key] ?? I18N.en[key] ?? key;
+    if (typeof s === 'object') s = s[plural.select(vars.n ?? 0)] ?? s.other;
+    return s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
+  }
+  // Textos fijos del HTML: data-i18n (texto), data-i18n-placeholder, data-i18n-aria, data-i18n-title
+  function translatePage() {
+    for (const n of document.querySelectorAll('[data-i18n]')) n.textContent = t(n.dataset.i18n);
+    for (const n of document.querySelectorAll('[data-i18n-placeholder]')) n.placeholder = t(n.dataset.i18nPlaceholder);
+    for (const n of document.querySelectorAll('[data-i18n-aria]')) n.setAttribute('aria-label', t(n.dataset.i18nAria));
+    for (const n of document.querySelectorAll('[data-i18n-title]')) n.title = t(n.dataset.i18nTitle);
+  }
+  try { setLang(JSON.parse(localStorage.getItem(STORE))?.lang); } catch { setLang('auto'); }
+
+  /* =========================================================
      Iconos (trazo, 24×24)
      ========================================================= */
   const ICONS = {
@@ -53,60 +81,59 @@
      Datos por defecto
      ========================================================= */
   // Ejemplos genéricos para el primer arranque; cada persona los cambia o importa los suyos
-  const DEFAULT_GROUPS = [
-    { name: 'Día a día', links: [
-      { name: 'Gmail', sub: 'Correo', icon: 'mail', url: 'https://mail.google.com/' },
-      { name: 'Google Calendar', sub: 'Agenda', icon: 'calendar', url: 'https://calendar.google.com/' },
-      { name: 'Google Drive', sub: 'Documentos', icon: 'folder', url: 'https://drive.google.com/' },
+  const defaultGroups = () => [
+    { name: t('dg.daily'), links: [
+      { name: 'Gmail', sub: t('ds.mail'), icon: 'mail', url: 'https://mail.google.com/' },
+      { name: 'Google Calendar', sub: t('ds.calendar'), icon: 'calendar', url: 'https://calendar.google.com/' },
+      { name: 'Google Drive', sub: t('ds.drive'), icon: 'folder', url: 'https://drive.google.com/' },
     ]},
-    { name: 'Desarrollo', links: [
-      { name: 'GitHub', sub: 'Repositorios', icon: 'git', url: 'https://github.com/' },
-      { name: 'MDN', sub: 'Documentación web', icon: 'book', url: 'https://developer.mozilla.org/' },
-      { name: 'Stack Overflow', sub: 'Preguntas y respuestas', icon: 'code', url: 'https://stackoverflow.com/' },
+    { name: t('dg.dev'), links: [
+      { name: 'GitHub', sub: t('ds.repos'), icon: 'git', url: 'https://github.com/' },
+      { name: 'MDN', sub: t('ds.webdocs'), icon: 'book', url: 'https://developer.mozilla.org/' },
+      { name: 'Stack Overflow', sub: t('ds.qa'), icon: 'code', url: 'https://stackoverflow.com/' },
     ]},
-    { name: 'Herramientas', links: [
-      { name: 'Excalidraw', sub: 'Bocetos', icon: 'pen', url: 'https://excalidraw.com/' },
-      { name: 'draw.io', sub: 'Diagramas', icon: 'diagram', url: 'https://app.diagrams.net/' },
-      { name: 'Wikipedia', sub: 'Enciclopedia', icon: 'globe', url: 'https://es.wikipedia.org/' },
+    { name: t('dg.tools'), links: [
+      { name: 'Excalidraw', sub: t('ds.sketch'), icon: 'pen', url: 'https://excalidraw.com/' },
+      { name: 'draw.io', sub: t('ds.diagrams'), icon: 'diagram', url: 'https://app.diagrams.net/' },
+      { name: 'Wikipedia', sub: t('ds.encyclopedia'), icon: 'globe', url: `https://${lang}.wikipedia.org/` },
     ]},
   ];
 
   /* =========================================================
      Estado y persistencia
      ========================================================= */
-  const STORE = 'inicio.v1';
   const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
   const withIds = (groups) => groups.map(g => ({
-    id: g.id || uid(), name: String(g.name || 'Grupo'),
+    id: g.id || uid(), name: String(g.name || t('group.fallback')),
     links: (g.links || []).map(l => ({ id: l.id || uid(), name: String(l.name || ''), sub: String(l.sub || ''), url: String(l.url || ''), icon: ICONS[l.icon] ? l.icon : 'link' })),
   }));
   /* Temas: nombre, color del favicon y muestra de Ajustes.
      El resto de colores de la interfaz está en las variables CSS [data-theme] de index.html. */
   const THEMES = {
-    bosque:  { name: 'Bosque',  dot: ['#1f3533', '#a9dcc4'], icon: '#7cc4ae' },
-    pizarra: { name: 'Pizarra', dot: ['#26292b', '#cfd5da'], icon: '#b4bcc2' },
-    lago:    { name: 'Lago',    dot: ['#1b2b40', '#a9c8ec'], icon: '#8db4e0' },
-    niebla:  { name: 'Niebla',  dot: ['#d8dcde', '#3d4850'], icon: '#5d6a72' },
-    salvia:  { name: 'Salvia',  dot: ['#cbdad5', '#2f5d52'], icon: '#3f7a6b' },
+    bosque:  { dot: ['#1f3533', '#a9dcc4'], icon: '#7cc4ae' },
+    pizarra: { dot: ['#26292b', '#cfd5da'], icon: '#b4bcc2' },
+    lago:    { dot: ['#1b2b40', '#a9c8ec'], icon: '#8db4e0' },
+    niebla:  { dot: ['#d8dcde', '#3d4850'], icon: '#5d6a72' },
+    salvia:  { dot: ['#cbdad5', '#2f5d52'], icon: '#3f7a6b' },
   };
 
   /* Fondos: color sólido, degradados propios (CSS, sin imágenes de terceros), URL o imagen propia */
   const COLORS = [
-    { id: 'tema', name: 'Del tema' }, { id: '#1f2123', name: 'Grafito' }, { id: '#1b2b25', name: 'Pino' },
-    { id: '#121a2a', name: 'Noche' }, { id: '#2a1f2d', name: 'Ciruela' }, { id: '#2b241e', name: 'Tierra' },
-    { id: '#d9dcdf', name: 'Perla' }, { id: '#ddd5c7', name: 'Arena' },
+    { id: 'tema', key: 'tema' }, { id: '#1f2123', key: 'grafito' }, { id: '#1b2b25', key: 'pino' },
+    { id: '#121a2a', key: 'noche' }, { id: '#2a1f2d', key: 'ciruela' }, { id: '#2b241e', key: 'tierra' },
+    { id: '#d9dcdf', key: 'perla' }, { id: '#ddd5c7', key: 'arena' },
   ];
   const PRESETS = [
-    { id: 'bosque', name: 'Bosque', css: 'radial-gradient(60% 70% at 18% 22%, #3b6e5e 0, transparent 70%), radial-gradient(55% 60% at 82% 78%, #1f4552 0, transparent 70%), radial-gradient(40% 45% at 70% 18%, #4d7c63 0, transparent 70%), linear-gradient(160deg, #10201c, #0b1513)' },
-    { id: 'aurora', name: 'Aurora', css: 'radial-gradient(55% 60% at 25% 30%, #1f6f62 0, transparent 70%), radial-gradient(50% 55% at 75% 25%, #3f3a8a 0, transparent 70%), radial-gradient(60% 55% at 60% 85%, #155a6b 0, transparent 70%), linear-gradient(170deg, #0b1220, #070b14)' },
-    { id: 'oceano', name: 'Océano', css: 'radial-gradient(60% 65% at 20% 80%, #1d4f7a 0, transparent 70%), radial-gradient(55% 60% at 80% 20%, #2b6a8f 0, transparent 70%), linear-gradient(165deg, #0d1a2b, #08111d)' },
-    { id: 'atardecer', name: 'Atardecer', css: 'radial-gradient(55% 60% at 25% 75%, #8a3f4f 0, transparent 70%), radial-gradient(55% 55% at 78% 30%, #a0603a 0, transparent 70%), radial-gradient(45% 50% at 55% 10%, #5a3466 0, transparent 70%), linear-gradient(165deg, #231621, #140d14)' },
-    { id: 'grafito', name: 'Grafito', css: 'radial-gradient(60% 65% at 25% 25%, #3a3f44 0, transparent 70%), radial-gradient(55% 60% at 80% 80%, #2a2e33 0, transparent 70%), linear-gradient(160deg, #17191b, #0e0f11)' },
-    { id: 'niebla', name: 'Niebla', css: 'radial-gradient(60% 65% at 20% 25%, #ffffff 0, transparent 70%), radial-gradient(55% 60% at 80% 75%, #c4ccd1 0, transparent 70%), linear-gradient(160deg, #e3e7ea, #cfd5d9)' },
+    { id: 'bosque', css: 'radial-gradient(60% 70% at 18% 22%, #3b6e5e 0, transparent 70%), radial-gradient(55% 60% at 82% 78%, #1f4552 0, transparent 70%), radial-gradient(40% 45% at 70% 18%, #4d7c63 0, transparent 70%), linear-gradient(160deg, #10201c, #0b1513)' },
+    { id: 'aurora', css: 'radial-gradient(55% 60% at 25% 30%, #1f6f62 0, transparent 70%), radial-gradient(50% 55% at 75% 25%, #3f3a8a 0, transparent 70%), radial-gradient(60% 55% at 60% 85%, #155a6b 0, transparent 70%), linear-gradient(170deg, #0b1220, #070b14)' },
+    { id: 'oceano', css: 'radial-gradient(60% 65% at 20% 80%, #1d4f7a 0, transparent 70%), radial-gradient(55% 60% at 80% 20%, #2b6a8f 0, transparent 70%), linear-gradient(165deg, #0d1a2b, #08111d)' },
+    { id: 'atardecer', css: 'radial-gradient(55% 60% at 25% 75%, #8a3f4f 0, transparent 70%), radial-gradient(55% 55% at 78% 30%, #a0603a 0, transparent 70%), radial-gradient(45% 50% at 55% 10%, #5a3466 0, transparent 70%), linear-gradient(165deg, #231621, #140d14)' },
+    { id: 'grafito', css: 'radial-gradient(60% 65% at 25% 25%, #3a3f44 0, transparent 70%), radial-gradient(55% 60% at 80% 80%, #2a2e33 0, transparent 70%), linear-gradient(160deg, #17191b, #0e0f11)' },
+    { id: 'niebla', css: 'radial-gradient(60% 65% at 20% 25%, #ffffff 0, transparent 70%), radial-gradient(55% 60% at 80% 75%, #c4ccd1 0, transparent 70%), linear-gradient(160deg, #e3e7ea, #cfd5d9)' },
   ];
   const BG_TYPES = ['color', 'preset', 'url', 'file'];
 
-  const defaults = () => ({ name: '', theme: 'bosque', icons: 'preset', bg: { type: 'preset', preset: 'bosque', color: 'tema', url: '' }, groups: withIds(DEFAULT_GROUPS) });
+  const defaults = () => ({ name: '', lang: 'auto', theme: 'bosque', icons: 'preset', bg: { type: 'preset', preset: 'bosque', color: 'tema', url: '' }, groups: withIds(defaultGroups()) });
 
   function load() {
     try {
@@ -118,7 +145,7 @@
         if (!PRESETS.some(p => p.id === bg.preset)) bg.preset = d.bg.preset;
         if (!COLORS.some(c => c.id === bg.color)) bg.color = d.bg.color;
         delete bg.seed;
-        return { name: s.name ?? d.name, theme: THEMES[s.theme] ? s.theme : d.theme, icons: s.icons === 'favicon' ? 'favicon' : 'preset', bg, groups: withIds(s.groups) };
+        return { name: s.name ?? d.name, lang: I18N[s.lang] ? s.lang : 'auto', theme: THEMES[s.theme] ? s.theme : d.theme, icons: s.icons === 'favicon' ? 'favicon' : 'preset', bg, groups: withIds(s.groups) };
       }
     } catch { /* datos corruptos: usar defaults */ }
     return defaults();
@@ -148,7 +175,6 @@
   /* =========================================================
      Reloj de cristal (dígitos dibujados a trazo) y fecha
      ========================================================= */
-  const fmtDate = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
 
   // Cada dígito es un trazo en una celda de 56×100 (se pinta con trazo grueso y puntas redondas)
   // Todos los dígitos ocupan la misma franja: arriba en y=8 y abajo en y=92 (celda de 56×100)
@@ -204,13 +230,16 @@
       $('#clock-text').textContent = t;
       $('#clock').dateTime = t;
     }
+    renderDate(now);
+    setTimeout(tick, 1000 - now.getMilliseconds() + 5);
+  }
+  function renderDate(now = new Date()) {
     const d = fmtDate.format(now);
     $('#date').textContent = d.charAt(0).toUpperCase() + d.slice(1);
-    setTimeout(tick, 1000 - now.getMilliseconds() + 5);
   }
   function renderGreeting() {
     const n = (state.name || '').trim();
-    $('#hello').replaceChildren(n ? `Hola ${n}!` : 'Hola!', el('span', { class: 'wave', role: 'img', 'aria-label': 'saludo' }, '👋'));
+    $('#hello').replaceChildren(n ? t('greet', { name: n }) : t('greetAnon'), el('span', { class: 'wave', role: 'img', 'aria-label': t('wave') }, '👋'));
     layout();
   }
 
@@ -300,7 +329,10 @@
     return x.getImageData(0, 0, 16, 16).data.join(',');
   };
   let globeSig;
-  const getGlobe = () => (globeSig ??= grab({ src: cacheIcon('https://sin-favicon.invalid/') }).then(g => (g ? sig(g.im) : '')));
+  const getGlobe = () => (globeSig ??= (async () => {
+    const g = await grab({ src: cacheIcon('https://sin-favicon.invalid/') });
+    return g ? sig(g.im) : '';
+  })());
 
   // Dibuja el icono elegido en un PNG de 96 px para guardarlo
   function raster(im) {
@@ -328,7 +360,6 @@
       }
       favCache[origin] = entry;
       saveFav();
-      console.info('[favicons]', origin, best ? `${best.src} (${best.svg ? 'svg' : best.w + ' px'})` : 'sin icono');
       return entry;
     })());
     return probing.get(origin);
@@ -351,7 +382,12 @@
     const c = favCache[origin];
     if (c?.src) showFav(box, c, l);
     if (c && Date.now() - c.t < (c.src ? 7 * DAY : DAY / 4)) return box; // reciente: no se vuelve a pedir
-    probeFav(origin, l.url).then((f) => { if (f.src && f.src !== c?.src && box.isConnected) showFav(box, f, l); });
+    (async () => {
+      try {
+        const f = await probeFav(origin, l.url);
+        if (f.src && f.src !== c?.src && box.isConnected) showFav(box, f, l);
+      } catch { /* sin favicon: se queda el predefinido */ }
+    })();
     return box;
   }
 
@@ -381,30 +417,30 @@
     state.groups.forEach((g, gi) => {
       const head = el('header', { class: 'group-head' });
       if (editing) head.append(el('button', {
-        type: 'button', class: 'grip', data: { gid: g.id }, title: 'Arrastra para mover el grupo',
-        'aria-label': `Mover grupo ${g.name}, posición ${gi + 1} de ${state.groups.length}. Usa las flechas`,
+        type: 'button', class: 'grip', data: { gid: g.id }, title: t('grip.title'),
+        'aria-label': t('grip.label', { name: g.name, pos: gi + 1, total: state.groups.length }),
       }, svg(UI.grip, 2.6)));
       head.append(el('h2', { id: `g-${g.id}` }, g.name));
       if (editing) head.append(el('div', { class: 'group-tools' },
-        mini(UI.edit, `Renombrar grupo ${g.name}`, { act: 'g-edit', gid: g.id }),
-        mini(UI.x, `Eliminar grupo ${g.name}`, { act: 'g-del', gid: g.id }, 'del')));
+        mini(UI.edit, t('renameGroupX', { name: g.name }), { act: 'g-edit', gid: g.id }),
+        mini(UI.x, t('deleteGroupX', { name: g.name }), { act: 'g-del', gid: g.id }, 'del')));
       const tiles = el('div', { class: 'tiles', role: 'list' });
       for (const l of g.links) {
         const a = el('a', { class: 'tile glass', href: l.url, draggable: editing ? 'false' : null, data: { id: l.id } },
           icoFor(l),
           el('span', { class: 'txt' }, el('span', { class: 'name' }, l.name), l.sub ? el('span', { class: 'sub' }, l.sub) : null));
-        if (editing) a.setAttribute('aria-description', 'Enter para editar, Alt + flechas para mover');
+        if (editing) a.setAttribute('aria-description', t('tileEditHint'));
         const wrap = el('div', { class: 'tile-wrap', role: 'listitem', data: { id: l.id } }, a);
         if (editing) wrap.append(el('div', { class: 'tile-actions' },
-          mini(UI.edit, `Editar ${l.name}`, { act: 'l-edit', id: l.id }),
-          mini(UI.x, `Eliminar ${l.name}`, { act: 'l-del', id: l.id }, 'del')));
+          mini(UI.edit, t('editX', { name: l.name }), { act: 'l-edit', id: l.id }),
+          mini(UI.x, t('deleteX', { name: l.name }), { act: 'l-del', id: l.id }, 'del')));
         tiles.append(wrap);
       }
-      if (editing) tiles.append(el('button', { type: 'button', class: 'add-tile', data: { act: 'l-add', gid: g.id } }, svg(UI.plus, 2), 'Añadir acceso'));
+      if (editing) tiles.append(el('button', { type: 'button', class: 'add-tile', data: { act: 'l-add', gid: g.id } }, svg(UI.plus, 2), t('addLink')));
       frag.append(el('section', { class: 'group', 'aria-labelledby': `g-${g.id}`, data: { gid: g.id } }, head, tiles));
     });
-    if (editing) frag.append(el('button', { type: 'button', class: 'add-tile add-group', data: { act: 'g-add' } }, svg(UI.plus, 2), 'Nuevo grupo'));
-    if (!state.groups.length && !editing) frag.append(el('p', { class: 'empty-msg' }, 'No hay accesos todavía. Pulsa el lápiz para añadir.'));
+    if (editing) frag.append(el('button', { type: 'button', class: 'add-tile add-group', data: { act: 'g-add' } }, svg(UI.plus, 2), t('addGroup')));
+    if (!state.groups.length && !editing) frag.append(el('p', { class: 'empty-msg' }, t('empty')));
     groupsEl.replaceChildren(frag);
     layout();
     applyFilter();
@@ -435,7 +471,7 @@
     $('#btn-edit').setAttribute('aria-pressed', String(on));
     if (on) clearSearch();
     render();
-    announce(on ? 'Modo edición activado' : 'Modo edición desactivado');
+    announce(t(on ? 'editOn' : 'editOff'));
   }
 
   /* =========================================================
@@ -462,8 +498,8 @@
       case 'g-del': {
         const g = state.groups[gi];
         const n = g.links.length;
-        if (await confirmBox(`Se eliminará el grupo «${g.name}»${n ? ` y sus ${n} acceso${n > 1 ? 's' : ''}` : ''}.`)) {
-          state.groups.splice(gi, 1); save(); render(); announce(`Grupo ${g.name} eliminado`);
+        if (await confirmBox(n ? t('confirmDeleteGroupLinks', { name: g.name, n }) : t('confirmDeleteGroup', { name: g.name }))) {
+          state.groups.splice(gi, 1); save(); render(); announce(t('groupDeleted', { name: g.name }));
         }
         break;
       }
@@ -473,8 +509,8 @@
   async function deleteLink(id) {
     const f = findLink(id);
     if (!f) return;
-    if (await confirmBox(`Se eliminará el acceso «${f.link.name}».`)) {
-      f.g.links.splice(f.i, 1); save(); render(); announce(`${f.link.name} eliminado`);
+    if (await confirmBox(t('confirmDeleteLink', { name: f.link.name }))) {
+      f.g.links.splice(f.i, 1); save(); render(); announce(t('linkDeleted', { name: f.link.name }));
     }
   }
 
@@ -580,7 +616,7 @@
     } else {
       node.classList.remove('dragging');
       node.style.translate = '';
-      if (cancel) announce('Movimiento cancelado');
+      if (cancel) announce(t('moveCancelled'));
     }
   }
 
@@ -596,7 +632,7 @@
     save();
     render(viaKeys ? `a.tile[data-id="${id}"]` : null);
     pop(groupsEl.querySelector(`.tile-wrap[data-id="${id}"]`));
-    announce(`${link.name} movido a ${tg.name}, posición ${tg.links.indexOf(link) + 1} de ${tg.links.length}`);
+    announce(t('linkMoved', { name: link.name, group: tg.name, pos: tg.links.indexOf(link) + 1, total: tg.links.length }));
   }
 
   function moveGroup(gid, beforeId, viaKeys) {
@@ -608,7 +644,7 @@
     save();
     render(viaKeys ? `.grip[data-gid="${gid}"]` : null);
     pop(groupsEl.querySelector(`.group[data-gid="${gid}"]`));
-    announce(`Grupo ${g.name} movido a la posición ${state.groups.indexOf(g) + 1} de ${state.groups.length}`);
+    announce(t('groupMoved', { name: g.name, pos: state.groups.indexOf(g) + 1, total: state.groups.length }));
   }
 
   groupsEl.addEventListener('keydown', (e) => {
@@ -666,13 +702,13 @@
   }
   function paintSel(fromKeys) {
     groupsEl.querySelectorAll('.tile.selected').forEach(n => n.classList.remove('selected'));
-    const t = visible[sel];
-    if (!t) return;
-    t.classList.add('selected');
+    const tile = visible[sel];
+    if (!tile) return;
+    tile.classList.add('selected');
     if (fromKeys) {
-      t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      const sub = t.querySelector('.sub')?.textContent;
-      announce(`${t.querySelector('.name').textContent}${sub ? `, ${sub}` : ''}. ${sel + 1} de ${visible.length}`);
+      tile.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      const sub = tile.querySelector('.sub')?.textContent;
+      announce(t('selAnnounce', { name: `${tile.querySelector('.name').textContent}${sub ? `, ${sub}` : ''}`, pos: sel + 1, total: visible.length }));
     }
   }
   // Navegación espacial: busca el acceso más cercano en la dirección pedida
@@ -756,16 +792,18 @@
   }
   // Aviso fiable de cierre: el evento 'close' no siempre llega (algunas versiones de Chromium
   // no lo emiten en diálogos con closedby), así que se vigila también el atributo open.
+  // Cada cambio trae su valor anterior, así se detecta el cierre aunque se abra y cierre de golpe.
   function whenClosed(d, fn) {
     let open = d.open;
-    const fire = () => { if (open && !d.open) { open = false; const v = d.returnValue; d.returnValue = ''; fn(v); } else open = d.open; };
-    new MutationObserver(fire).observe(d, { attributes: true, attributeFilter: ['open'] });
-    d.addEventListener('close', fire);
+    const fire = (wasOpen) => { if ((open || wasOpen) && !d.open) { open = false; const v = d.returnValue; d.returnValue = ''; fn(v); } else open = d.open; };
+    new MutationObserver((recs) => fire(recs.some(r => r.oldValue !== null)))
+      .observe(d, { attributes: true, attributeFilter: ['open'], attributeOldValue: true });
+    d.addEventListener('close', () => fire(false));
   }
   let confirmResolve = null;
   whenClosed($('#dlg-confirm'), (v) => { const r = confirmResolve; confirmResolve = null; r?.(v === 'ok'); });
 
-  function confirmBox(msg, okLabel = 'Eliminar') {
+  function confirmBox(msg, okLabel = t('delete')) {
     const d = $('#dlg-confirm');
     $('#dc-msg').textContent = msg;
     $('#dc-ok').textContent = okLabel;
@@ -787,11 +825,11 @@
   function openLinkDialog(id, gid) {
     const f = id ? findLink(id) : null;
     editingLinkId = f ? id : null;
-    $('#dl-title').textContent = f ? 'Editar acceso' : 'Nuevo acceso';
+    $('#dl-title').textContent = t(f ? 'link.edit' : 'link.new');
     $('#dl-delete').hidden = !f;
     const sel = formLink.elements.group;
     sel.replaceChildren(...state.groups.map(g => el('option', { value: g.id }, g.name)),
-      el('option', { value: '__new' }, '+ Nuevo grupo…'));
+      el('option', { value: '__new' }, t('group.newOption')));
     formLink.elements.name.value = f?.link.name ?? '';
     formLink.elements.sub.value = f?.link.sub ?? '';
     formLink.elements.url.value = f?.link.url ?? '';
@@ -808,7 +846,7 @@
     const u = formLink.elements.url;
     if (!safeUrl(u.value)) {
       e.preventDefault();
-      u.setCustomValidity('Introduce una URL válida (http, https o file).');
+      u.setCustomValidity(t('invalidUrl'));
       u.reportValidity();
     }
   });
@@ -817,7 +855,7 @@
     const fe = formLink.elements;
     let gid = fe.group.value;
     if (gid === '__new' || !state.groups.some(g => g.id === gid)) {
-      const g = { id: uid(), name: 'Nuevo grupo', links: [] };
+      const g = { id: uid(), name: t('group.new'), links: [] };
       state.groups.push(g); gid = g.id;
     }
     const data = {
@@ -832,7 +870,7 @@
     } else {
       tg.links.push({ id: uid(), ...data });
     }
-    save(); render(); announce(`${data.name} guardado`);
+    save(); render(); announce(t('saved', { name: data.name }));
   });
   $('#dl-delete').addEventListener('click', () => {
     const id = editingLinkId;
@@ -846,7 +884,7 @@
   function openGroupDialog(gid) {
     const g = state.groups.find(x => x.id === gid);
     editingGroupId = g ? gid : null;
-    $('#dg-title').textContent = g ? 'Renombrar grupo' : 'Nuevo grupo';
+    $('#dg-title').textContent = t(g ? 'group.rename' : 'group.new');
     dlgGroup.querySelector('input[name="name"]').value = g?.name ?? '';
     dlgGroup.returnValue = '';
     dlgGroup.showModal();
@@ -889,17 +927,35 @@
   const formSet = $('#form-settings');
   const fe = formSet.elements;
   let pendingFile = null, objUrl = null;
-  const NO_FILE = 'Ningún archivo elegido';
 
   // Opciones de fondo: colores (bolitas) y fondos incluidos (miniaturas)
   $('#bg-colors').append(...COLORS.map(c => el('label', {},
     el('input', { class: 'sr', type: 'radio', name: 'bgcolor', value: c.id }),
     el('span', { class: 'dot', 'aria-hidden': 'true', style: c.id === 'tema' ? '--a:var(--solid);--b:var(--solid)' : `--a:${c.id};--b:${c.id}` }),
-    c.name)));
-  $('#bg-presets').append(...PRESETS.map(p => el('label', { title: p.name },
+    el('span', { 'data-i18n': `color.${c.key}` }))));
+  $('#bg-presets').append(...PRESETS.map(p => el('label', {},
     el('input', { class: 'sr', type: 'radio', name: 'bgpreset', value: p.id }),
     el('span', { class: 'thumb', 'aria-hidden': 'true', style: `background:${p.css}` }),
-    el('span', {}, p.name))));
+    el('span', { 'data-i18n': `preset.${p.id}` }))));
+  // Idiomas: «del navegador» y cada uno con su propio nombre
+  const langSel = fe.lang;
+  langSel.append(el('option', { value: 'auto', 'data-i18n': 'lang.auto' }),
+    ...Object.entries(I18N).map(([id, d]) => el('option', { value: id, lang: id }, d.langName)));
+  // Cambia el idioma de toda la página (vista previa en Ajustes o al guardar/importar)
+  // Los accesos de ejemplo, si no se han tocado, cambian de idioma con la página
+  const plain = (groups) => JSON.stringify(groups.map(g => [g.name, g.links.map(l => [l.name, l.sub, l.url, l.icon])]));
+  function applyLang(pref) {
+    const before = lang;
+    const sample = plain(state.groups) === plain(defaultGroups());
+    setLang(pref);
+    if (sample && lang !== before) state.groups = withIds(defaultGroups());
+    translatePage();
+    renderDate();
+    if (lang === before) return;
+    renderGreeting();
+    render();
+    $('#bgfile-name').textContent = pendingFile ? $('#bgfile-name').textContent : t('bg.noFile');
+  }
 
   const draftBg = () => ({ type: fe.bg.value, color: fe.bgcolor.value, preset: fe.bgpreset.value, url: safeUrl(fe.bgurl.value) || '' });
   function syncBgOpts() {
@@ -909,21 +965,29 @@
     $('#bg-url-opts').hidden = t !== 'url';
     $('#bg-file-opts').hidden = t !== 'file';
   }
+  // Acceso opcional a las webs, solo para buscar favicons; se retira al volver a los iconos predefinidos
+  const WEB_ORIGINS = ['https://*/*', 'http://*/*'];
+  async function dropWebAccess() {
+    if (!inExt || !chrome.permissions) return;
+    try { await chrome.permissions.remove({ origins: WEB_ORIGINS }); } catch { /* no estaba concedido */ }
+  }
   // Vista previa detrás del diálogo mientras se elige
   formSet.addEventListener('change', (e) => {
     const n = e.target.name;
     if (n === 'theme') applyTheme(e.target.value);
+    if (n === 'lang') applyLang(e.target.value);
     if (n === 'bg') syncBgOpts();
     // Favicons: se pide acceso a las webs (opcional) para leer el icono que declara cada página.
     // Si se rechaza, se usan solo las rutas estándar (/favicon.ico, /apple-touch-icon.png).
     if (n === 'icons' && e.target.value === 'favicon' && inExt && chrome.permissions) {
-      chrome.permissions.request({ origins: ['https://*/*', 'http://*/*'] }).catch(() => {});
+      (async () => { try { await chrome.permissions.request({ origins: WEB_ORIGINS }); } catch { /* rechazado */ } })();
     }
     if (['bg', 'bgcolor', 'bgpreset', 'bgurl'].includes(n)) paintBg(draftBg(), pendingFile);
   });
 
   $('#btn-settings').addEventListener('click', () => {
     fe.name.value = state.name || '';
+    fe.lang.value = state.lang;
     fe.theme.value = state.theme;
     fe.icons.value = state.icons;
     fe.bg.value = state.bg.type;
@@ -932,7 +996,7 @@
     fe.bgurl.value = state.bg.url || '';
     fe.bgfile.value = '';
     pendingFile = null;
-    $('#bgfile-name').textContent = NO_FILE;
+    $('#bgfile-name').textContent = t('bg.noFile');
     syncBgOpts();
     dlgSet.returnValue = '';
     dlgSet.showModal();
@@ -952,17 +1016,19 @@
     paintBg(draftBg(), pendingFile);
   });
   whenClosed(dlgSet, async (v) => {
-    if (v !== 'save') { applyTheme(state.theme); paintBg(); return; }
+    if (v !== 'save') { applyTheme(state.theme); applyLang(state.lang); paintBg(); return; }
     state.name = fe.name.value.trim();
+    state.lang = fe.lang.value;
     state.theme = curTheme;
     const iconsChanged = state.icons !== fe.icons.value;
     state.icons = fe.icons.value;
     state.bg = draftBg();
     if (state.bg.type === 'file' && pendingFile) {
-      try { await idb.set('bg', pendingFile); } catch { announce('No se pudo guardar la imagen'); }
+      try { await idb.set('bg', pendingFile); } catch { announce(t('imgSaveFail')); }
     }
     save(); renderGreeting(); paintBg();
     if (iconsChanged) render();
+    if (iconsChanged && state.icons === 'preset') dropWebAccess();
   });
 
   $('#btn-export').append(svg(UI.download, 1.9));
@@ -970,10 +1036,10 @@
   const blobToDataUrl = (b) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
   // Exporta todo: accesos y ajustes (tema, iconos, fondo e imagen propia si la hay)
   $('#btn-export').addEventListener('click', async () => {
-    const data = { version: 2, name: state.name, theme: state.theme, icons: state.icons, bg: state.bg, groups: state.groups };
+    const data = { app: 'home-glass', version: 2, name: state.name, lang: state.lang, theme: state.theme, icons: state.icons, bg: state.bg, groups: state.groups };
     if (state.bg.type === 'file') { try { const b = await idb.get('bg'); if (b) data.bgImage = await blobToDataUrl(b); } catch { /* sin imagen */ } }
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const a = el('a', { href: URL.createObjectURL(blob), download: `inicio-accesos-${new Date().toISOString().slice(0, 10)}.json` });
+    const a = el('a', { href: URL.createObjectURL(blob), download: `home-glass-${new Date().toISOString().slice(0, 10)}.json` });
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
@@ -988,12 +1054,15 @@
       const groups = withIds(data.groups).map(g => ({ ...g, links: g.links.filter(l => (l.url = safeUrl(l.url))) }));
       dlgSet.close();
       const withSettings = data.version >= 2;
-      if (await confirmBox(`Se reemplazarán tus accesos actuales por ${groups.reduce((n, g) => n + g.links.length, 0)} accesos en ${groups.length} grupos${withSettings ? ', junto con el tema, los iconos y el fondo' : ''}.`, 'Importar')) {
+      const counts = { links: t('links', { n: groups.reduce((n, g) => n + g.links.length, 0) }), groups: t('groups', { n: groups.length }) };
+      if (await confirmBox(t(withSettings ? 'confirmImportAll' : 'confirmImport', counts), t('import.ok'))) {
         state.groups = groups;
         if (typeof data.name === 'string') state.name = data.name;
         if (withSettings) {
           if (THEMES[data.theme]) state.theme = data.theme;
+          if (data.lang === 'auto' || I18N[data.lang]) state.lang = data.lang;
           if (data.icons === 'favicon' || data.icons === 'preset') state.icons = data.icons;
+          if (state.icons === 'preset') dropWebAccess();
           if (data.bg && BG_TYPES.includes(data.bg.type)) {
             state.bg = { ...state.bg, ...data.bg };
             if (!PRESETS.some(p => p.id === state.bg.preset)) state.bg.preset = PRESETS[0].id;
@@ -1001,19 +1070,19 @@
             if (state.bg.url) state.bg.url = safeUrl(state.bg.url) || '';
           }
           if (typeof data.bgImage === 'string' && data.bgImage.startsWith('data:image/')) {
-            try { await idb.set('bg', await (await fetch(data.bgImage)).blob()); } catch { announce('No se pudo importar la imagen de fondo'); }
+            try { await idb.set('bg', await (await fetch(data.bgImage)).blob()); } catch { announce(t('importImgFail')); }
           }
         }
-        save(); applyTheme(state.theme); renderGreeting(); render(); paintBg(); announce('Accesos y ajustes importados');
+        save(); applyTheme(state.theme); applyLang(state.lang); renderGreeting(); render(); paintBg(); announce(t('imported'));
       }
-    } catch { alert('El archivo no tiene el formato esperado.'); }
+    } catch { alert(t('importBad')); }
   });
   $('#btn-reset').addEventListener('click', async () => {
     dlgSet.close();
-    if (await confirmBox('Se perderán tus cambios y volverán los accesos por defecto.', 'Restaurar')) {
+    if (await confirmBox(t('confirmReset'), t('reset.ok'))) {
       const d = defaults();
       state.groups = d.groups; state.name = d.name;
-      save(); renderGreeting(); render(); announce('Accesos restaurados');
+      save(); renderGreeting(); render(); announce(t('resetDone'));
     }
   });
 
@@ -1050,10 +1119,10 @@
     root.dataset.theme = curTheme;
     $('#favicon').href = homeIcon(THEMES[curTheme].icon);
   }
-  $('#themes').append(...Object.entries(THEMES).map(([id, t]) => el('label', {},
+  $('#themes').append(...Object.entries(THEMES).map(([id, th]) => el('label', {},
     el('input', { class: 'sr', type: 'radio', name: 'theme', value: id }),
-    el('span', { class: 'dot', 'aria-hidden': 'true', style: `--a:${t.dot[0]};--b:${t.dot[1]}` }),
-    t.name)));
+    el('span', { class: 'dot', 'aria-hidden': 'true', style: `--a:${th.dot[0]};--b:${th.dot[1]}` }),
+    el('span', { 'data-i18n': `theme.${id}` }))));
 
   /* =========================================================
      Init
@@ -1063,6 +1132,7 @@
   $('#btn-edit').addEventListener('click', () => setEditing(!editing));
   $('#edit-done').addEventListener('click', () => setEditing(false));
   applyTheme(state.theme);
+  translatePage();
   renderGreeting();
   tick();
   addEventListener('resize', layout);
